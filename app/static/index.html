@@ -1,51 +1,286 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLM Lab 5DS </title>
+<meta name="theme-color" content="#0b1020">
+<title>ChatBOT Polytech | Abdelmajid Tabessi</title>
+
 <style>
-  :root { color-scheme: light dark; --bord: #8884; --accent: #2563eb; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; display: flex; flex-direction: column; height: 100vh; }
-  header { padding: 12px 16px; border-bottom: 1px solid var(--bord); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  header h1 { font-size: 18px; margin: 0; flex: 1; }
-  #etat { font-size: 13px; opacity: .8; }
-  #code { width: 150px; }
-  main { flex: 1; overflow-y: auto; padding: 16px; max-width: 800px; width: 100%; margin: 0 auto; }
-  .msg { padding: 10px 14px; border-radius: 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .user { background: var(--accent); color: #fff; margin-left: 15%; }
-  .assistant { border: 1px solid var(--bord); margin-right: 15%; }
-  .mesure { font-size: 12px; opacity: .7; margin: -4px 0 8px 4px; }
-  .sources { font-size: 12px; opacity: .85; margin: -4px 0 8px 4px; }
-  .sources span { border-bottom: 1px dotted currentColor; cursor: help; margin-right: 10px; }
-  form { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--bord); max-width: 800px; width: 100%; margin: 0 auto; }
-  textarea, input { font: inherit; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 8px; background: transparent; color: inherit; }
-  textarea { flex: 1; resize: none; height: 46px; }
-  button { font: inherit; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
-  button:disabled { opacity: .5; cursor: default; }
+:root {
+  --bg: #0b1020;
+  --panel: #111a2e;
+  --panel-light: #19243b;
+  --accent: #8b5cf6;
+  --accent2: #3b82f6;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --border: rgba(148,163,184,.15);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 10%, #31205c 0, transparent 35%),
+    radial-gradient(circle at 85% 90%, #102e55 0, transparent 35%),
+    var(--bg);
+  color: var(--text);
+  font: 15px/1.6 Inter, system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  min-height: 82px;
+  padding: 14px 6%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(11,16,32,.8);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+}
+
+.logo {
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  background: linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow: 0 5px 25px #8b5cf655;
+}
+
+.brand { flex: 1; min-width: 0; }
+
+header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -.4px;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status {
+  color: #a7f3d0;
+  font-size: 12px;
+  background: #10b98118;
+  border: 1px solid #10b98140;
+  padding: 7px 12px;
+  border-radius: 30px;
+}
+
+#etat { color: inherit; }
+
+#code {
+  width: 150px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 12px;
+  border-radius: 12px;
+  outline: none;
+}
+
+#code:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #8b5cf622;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 24px;
+  overflow-y: auto;
+}
+
+main:empty::before {
+  content: "✦\\A\\A Bienvenue sur ChatBOT Polytech\\A\\A Posez vos questions et échangez avec votre assistant intelligent.";
+  white-space: pre-wrap;
+  display: block;
+  text-align: center;
+  margin: 100px auto 0;
+  max-width: 500px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 2;
+}
+
+.msg {
+  padding: 15px 19px;
+  border-radius: 18px;
+  margin: 14px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: appear .25s ease;
+}
+
+.user {
+  background: linear-gradient(135deg,var(--accent),var(--accent2));
+  color: white;
+  margin-left: 15%;
+  border-bottom-right-radius: 5px;
+}
+
+.assistant {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  margin-right: 15%;
+  border-bottom-left-radius: 5px;
+}
+
+.mesure, .sources {
+  color: var(--muted);
+  font-size: 11px;
+  margin: -5px 0 12px 5px;
+}
+
+.sources span {
+  display: inline-block;
+  margin: 3px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--panel-light);
+  cursor: help;
+}
+
+form {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 12px;
+  max-width: 850px;
+  width: calc(100% - 32px);
+  margin: 0 auto 22px;
+  padding: 12px;
+  background: rgba(25,36,59,.9);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 40px #0005;
+}
+
+textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  height: 48px;
+  padding: 12px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  outline: none;
+  font: inherit;
+}
+
+textarea::placeholder { color: #64748b; }
+
+button {
+  border: 0;
+  border-radius: 12px;
+  padding: 0 22px;
+  background: linear-gradient(135deg,var(--accent),var(--accent2));
+  color: white;
+  font-weight: 650;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px #8b5cf655;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: default;
+  transform: none;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  font-size: 11px;
+  padding: 0 15px 15px;
+}
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width:600px) {
+  header { padding: 12px; gap: 9px; flex-wrap: wrap; }
+  header h1 { font-size: 15px; }
+  .logo { width: 38px; height: 38px; }
+  #code { width: 120px; }
+  .status { font-size: 10px; }
+  main { padding: 20px 12px; }
+  .user { margin-left: 7%; }
+  .assistant { margin-right: 7%; }
+  form { width: calc(100% - 20px); margin-bottom: 12px; }
+  button { padding: 0 15px; }
+}
 </style>
 </head>
+
 <body>
+
 <header>
-  <h1> ChatBOT Polytech Abdallah Khemais</h1>
-  <span id="etat">connexion…</span>
-  <input id="code" type="password" placeholder="Code d'accès" autocomplete="off">
+  <div class="logo">✦</div>
+
+  <div class="brand">
+    <h1>ChatBOT Polytech de Abdelmajid Tabessi</h1>
+    <div class="subtitle">Votre assistant intelligent · Polytech</div>
+  </div>
+
+  <div class="status">
+    ● <span id="etat">Connexion…</span>
+  </div>
+
+  <input id="code" type="password"
+    placeholder="Code d'accès"
+    autocomplete="off">
 </header>
+
 <main id="fil"></main>
+
 <form id="saisie">
-  <textarea id="question" placeholder="Posez une question…" required></textarea>
-  <button id="envoyer">Envoyer</button>
+  <textarea id="question"
+    placeholder="Écrivez votre question ici…"
+    required></textarea>
+  <button id="envoyer" type="submit">Envoyer ↗</button>
 </form>
+
+<footer>
+  Développé par Abdelmajid Tabessi · ChatBOT Polytech
+</footer>
+
 <script>
-const fil = document.getElementById('fil'), form = document.getElementById('saisie');
-const question = document.getElementById('question'), bouton = document.getElementById('envoyer');
+const fil = document.getElementById('fil');
+const form = document.getElementById('saisie');
+const question = document.getElementById('question');
+const bouton = document.getElementById('envoyer');
 const historique = [];
 
 function bulle(role, texte) {
   const d = document.createElement('div');
-  d.className = 'msg ' + role; d.textContent = texte;
-  fil.appendChild(d); fil.scrollTop = fil.scrollHeight;
+  d.className = 'msg ' + role;
+  d.textContent = texte;
+  fil.appendChild(d);
+  fil.scrollTop = fil.scrollHeight;
   return d;
 }
 
@@ -55,67 +290,116 @@ async function etat() {
     document.getElementById('etat').textContent =
       `version ${h.version} · ${h.modele} · ${h.modele_pret ? 'modèle prêt' : 'modèle absent'}` +
       (h.rag ? ` · RAG ${h.embedding_pret ? 'prêt' : 'sans embedding'}` : '');
-  } catch { document.getElementById('etat').textContent = 'API injoignable'; }
+  } catch {
+    document.getElementById('etat').textContent = 'API injoignable';
+  }
 }
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+
   const texte = question.value.trim();
   if (!texte) return;
-  question.value = ''; bouton.disabled = true;
+
+  question.value = '';
+  bouton.disabled = true;
+
   historique.push({ role: 'user', content: texte });
   bulle('user', texte);
+
   const sortie = bulle('assistant', '…');
   const debut = performance.now();
   let reponse = '';
+
   try {
     const r = await fetch('/api/chat', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-access-code': document.getElementById('code').value },
-      body: JSON.stringify({ messages: historique.slice(-20) }),
+      headers: {
+        'content-type': 'application/json',
+        'x-access-code': document.getElementById('code').value
+      },
+      body: JSON.stringify({
+        messages: historique.slice(-20)
+      })
     });
+
     if (!r.ok) {
       let detail = '';
-      try { const d = (await r.json()).detail; detail = typeof d === 'string' ? d : ''; } catch {}
-      throw new Error(r.status === 401 ? "code d'accès invalide" : (detail || 'erreur ' + r.status));
+      try {
+        const d = (await r.json()).detail;
+        detail = typeof d === 'string' ? d : '';
+      } catch {}
+
+      throw new Error(
+        r.status === 401
+          ? "code d'accès invalide"
+          : (detail || 'erreur ' + r.status)
+      );
     }
+
     let sources = [];
-    try { sources = JSON.parse(r.headers.get('x-sources') || '[]'); } catch {}
-    const lecteur = r.body.getReader(), decodeur = new TextDecoder();
+    try {
+      sources = JSON.parse(r.headers.get('x-sources') || '[]');
+    } catch {}
+
+    const lecteur = r.body.getReader();
+    const decodeur = new TextDecoder();
+
     for (;;) {
       const { done, value } = await lecteur.read();
       if (done) break;
+
       reponse += decodeur.decode(value, { stream: true });
-      sortie.textContent = reponse; fil.scrollTop = fil.scrollHeight;
+      sortie.textContent = reponse;
+      fil.scrollTop = fil.scrollHeight;
     }
+
     historique.push({ role: 'assistant', content: reponse });
+
     const s = (performance.now() - debut) / 1000;
     const m = document.createElement('div');
     m.className = 'mesure';
-    m.textContent = `${s.toFixed(1)} s · ${(reponse.length / s).toFixed(0)} caractères/s`;
+    m.textContent =
+      `${s.toFixed(1)} s · ${(reponse.length / s).toFixed(0)} caractères/s`;
+
     fil.appendChild(m);
+
     if (sources.length) {
       const src = document.createElement('div');
       src.className = 'sources';
       src.append('Sources : ');
+
       for (const p of sources) {
         const e = document.createElement('span');
-        e.textContent = `[${p.numero}] ${p.theme} (${p.score.toFixed(2)})`;
+        e.textContent =
+          `[${p.numero}] ${p.theme} (${p.score.toFixed(2)})`;
         e.title = p.texte;
         src.appendChild(e);
       }
-      fil.appendChild(src); fil.scrollTop = fil.scrollHeight;
+
+      fil.appendChild(src);
+      fil.scrollTop = fil.scrollHeight;
     }
+
   } catch (err) {
     sortie.textContent = 'Échec : ' + err.message;
     historique.pop();
   }
-  bouton.disabled = false; question.focus();
+
+  bouton.disabled = false;
+  question.focus();
 });
+
 question.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    form.requestSubmit();
+  }
 });
-etat(); setInterval(etat, 15000);
+
+etat();
+setInterval(etat, 15000);
 </script>
+
 </body>
 </html>
